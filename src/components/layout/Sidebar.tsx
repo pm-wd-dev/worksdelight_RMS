@@ -83,7 +83,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     <>
       {/* Mobile overlay */}
       {open && (
-        <div className="fixed inset-0 bg-black/40 z-40 lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 bg-black/40 z-40 lg:hidden" aria-label="Close sidebar" role="button" tabIndex={0} onClick={onClose} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onClose(); }} />
       )}
 
       <aside

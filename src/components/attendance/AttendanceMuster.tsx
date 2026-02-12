@@ -32,7 +32,7 @@ export default function AttendanceMuster({ year, month, departmentId }: Attendan
     setLoading(true);
 
     // Fetch employees
-    let empQuery = supabase.from("employees").select("*").eq("is_active", true);
+    let empQuery = supabase.from("employees").select("id, name, department, department_id").eq("is_active", true);
     if (departmentId) empQuery = empQuery.eq("department_id", departmentId);
     const { data: employees } = await empQuery;
     if (!employees) { setLoading(false); return; }

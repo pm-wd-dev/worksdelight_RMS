@@ -20,7 +20,7 @@ export default function EmployeeDirectory() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.from("departments").select("*").order("name").then(({ data }) => {
+    supabase.from("departments").select("id, name").order("name").then(({ data }) => {
       if (data) setDepartments(data as Department[]);
     });
   }, []);

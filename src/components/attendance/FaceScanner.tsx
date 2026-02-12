@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { loadModels, detectFace, getMultiFrameDescriptor, matchFace, drawFaceBox } from "@/lib/face";
 import { supabase } from "@/lib/supabase";
+import { formatElapsed } from "@/lib/format-utils";
 import Card from "@/components/ui/Card";
 import ScanOverlay from "./ScanOverlay";
 import CheckInCard from "./CheckInCard";
@@ -73,13 +74,7 @@ export default function FaceScanner() {
   useEffect(() => {
     if (!checkInTime) return;
     const interval = setInterval(() => {
-      const diff = Date.now() - checkInTime.getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      setElapsed(
-        `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
-      );
+      setElapsed(formatElapsed(Date.now() - checkInTime.getTime()));
     }, 1000);
     return () => clearInterval(interval);
   }, [checkInTime]);

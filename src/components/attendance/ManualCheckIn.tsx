@@ -8,50 +8,32 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import BreakTracker from "./BreakTracker";
 import { useToast } from "@/components/ui/Toast";
+import { formatElapsed } from "@/lib/format-utils";
 
 export default function ManualCheckIn() {
-  const { profile } = useAuth();
+  const { employeeId } = useAuth();
   const { showToast } = useToast();
-  const [employeeId, setEmployeeId] = useState<string | null>(null);
   const [currentRecord, setCurrentRecord] = useState<{ id: string; check_in_time: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [elapsed, setElapsed] = useState("");
   const [hasBreaksTable, setHasBreaksTable] = useState(false);
 
   useEffect(() => {
-    findEmployee();
+    if (!employeeId) { setLoading(false); return; }
+    checkExistingRecord(employeeId);
     // Check if breaks table exists
     supabase.from("breaks").select("id").limit(1).then(({ error }) => {
       setHasBreaksTable(!error);
     });
-  }, [profile]);
+  }, [employeeId]);
 
   useEffect(() => {
     if (!currentRecord) return;
     const interval = setInterval(() => {
-      const diff = Date.now() - new Date(currentRecord.check_in_time).getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      setElapsed(`${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`);
+      setElapsed(formatElapsed(Date.now() - new Date(currentRecord.check_in_time).getTime()));
     }, 1000);
     return () => clearInterval(interval);
   }, [currentRecord]);
-
-  async function findEmployee() {
-    if (!profile) return;
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (emp && emp.length > 0) {
-      setEmployeeId(emp[0].id);
-      await checkExistingRecord(emp[0].id);
-    }
-    setLoading(false);
-  }
 
   async function checkExistingRecord(empId: string) {
     const today = new Date();
@@ -69,6 +51,7 @@ export default function ManualCheckIn() {
     if (data && data.length > 0) {
       setCurrentRecord({ id: data[0].id, check_in_time: data[0].check_in_time });
     }
+    setLoading(false);
   }
 
   async function handleSignIn() {

@@ -29,7 +29,7 @@ export default function AdminDashboard() {
         supabase.from("employees").select("id", { count: "exact", head: true }),
         supabase
           .from("attendance")
-          .select("*")
+          .select("check_out_time, total_hours")
           .gte("check_in_time", today.toISOString()),
       ]);
 

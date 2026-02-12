@@ -7,34 +7,23 @@ import EmptyState from "@/components/ui/EmptyState";
 import type { LeaveBalance } from "@/lib/types";
 
 export default function LeaveBalanceCards() {
-  const { profile } = useAuth();
+  const { employeeId } = useAuth();
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
   const [loading, setLoading] = useState(true);
   const [tableExists, setTableExists] = useState(true);
 
   useEffect(() => {
     fetchBalances();
-  }, [profile]);
+  }, [employeeId]);
 
   async function fetchBalances() {
-    if (!profile) return;
-
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (!emp || emp.length === 0) {
-      setLoading(false);
-      return;
-    }
+    if (!employeeId) return;
 
     const year = new Date().getFullYear();
     const { data, error } = await supabase
       .from("leave_balances")
       .select("*, leave_types(*)")
-      .eq("employee_id", emp[0].id)
+      .eq("employee_id", employeeId)
       .eq("year", year);
 
     if (error) {

@@ -22,7 +22,7 @@ export default function EmployeeList() {
     setLoading(true);
     const { data } = await supabase
       .from("employees")
-      .select("*")
+      .select("id, name, email, department, created_at")
       .order("created_at", { ascending: false });
     setEmployees((data as Employee[]) || []);
     setLoading(false);

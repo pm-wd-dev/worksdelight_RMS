@@ -9,6 +9,7 @@ const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     return (
       <div className="relative">
         <svg
+          aria-hidden="true"
           className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#999]"
           viewBox="0 0 24 24"
           fill="none"

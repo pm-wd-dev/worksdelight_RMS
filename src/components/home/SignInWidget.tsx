@@ -6,9 +6,10 @@ import { useAuth } from "@/context/AuthContext";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import { formatElapsed } from "@/lib/format-utils";
 
 export default function SignInWidget() {
-  const { profile } = useAuth();
+  const { employeeId } = useAuth();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [todayRecord, setTodayRecord] = useState<{ id: string; check_in_time: string; check_out_time: string | null } | null>(null);
   const [elapsed, setElapsed] = useState("");
@@ -21,29 +22,18 @@ export default function SignInWidget() {
 
   useEffect(() => {
     fetchTodayRecord();
-  }, [profile]);
+  }, [employeeId]);
 
   useEffect(() => {
     if (!todayRecord || todayRecord.check_out_time) return;
     const interval = setInterval(() => {
-      const diff = Date.now() - new Date(todayRecord.check_in_time).getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      setElapsed(`${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`);
+      setElapsed(formatElapsed(Date.now() - new Date(todayRecord.check_in_time).getTime()));
     }, 1000);
     return () => clearInterval(interval);
   }, [todayRecord]);
 
   async function fetchTodayRecord() {
-    if (!profile) return;
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (!emp || emp.length === 0) return;
+    if (!employeeId) return;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -51,7 +41,7 @@ export default function SignInWidget() {
     const { data } = await supabase
       .from("attendance")
       .select("id, check_in_time, check_out_time")
-      .eq("employee_id", emp[0].id)
+      .eq("employee_id", employeeId)
       .gte("check_in_time", today.toISOString())
       .order("check_in_time", { ascending: false })
       .limit(1);
@@ -62,24 +52,14 @@ export default function SignInWidget() {
   }
 
   async function handleSignIn() {
-    if (!profile) return;
+    if (!employeeId) return;
     setLoading(true);
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (!emp || emp.length === 0) {
-      setLoading(false);
-      return;
-    }
 
     const now = new Date();
     const { data } = await supabase
       .from("attendance")
       .insert({
-        employee_id: emp[0].id,
+        employee_id: employeeId,
         check_in_time: now.toISOString(),
       })
       .select()

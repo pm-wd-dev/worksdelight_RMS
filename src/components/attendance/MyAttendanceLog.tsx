@@ -17,7 +17,7 @@ interface AttendanceRow {
 }
 
 export default function MyAttendanceLog() {
-  const { profile } = useAuth();
+  const { employeeId } = useAuth();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -26,22 +26,11 @@ export default function MyAttendanceLog() {
 
   useEffect(() => {
     fetchRecords();
-  }, [profile, year, month]);
+  }, [employeeId, year, month]);
 
   async function fetchRecords() {
-    if (!profile) return;
+    if (!employeeId) return;
     setLoading(true);
-
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (!emp || emp.length === 0) {
-      setLoading(false);
-      return;
-    }
 
     const startDate = new Date(year, month, 1);
     const endDate = new Date(year, month + 1, 0, 23, 59, 59);
@@ -49,7 +38,7 @@ export default function MyAttendanceLog() {
     const { data } = await supabase
       .from("attendance")
       .select("id, employee_id, check_in_time, check_out_time, total_hours")
-      .eq("employee_id", emp[0].id)
+      .eq("employee_id", employeeId)
       .gte("check_in_time", startDate.toISOString())
       .lte("check_in_time", endDate.toISOString())
       .order("check_in_time", { ascending: false });

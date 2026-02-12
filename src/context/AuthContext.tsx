@@ -9,6 +9,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
+  employeeId: string | null;
   loading: boolean;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
@@ -21,6 +22,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [employeeId, setEmployeeId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   async function fetchProfile(currentUser: User) {
@@ -33,6 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!error && data) {
       setProfile(data as Profile);
+      // Lookup employee ID by profile email
+      const { data: empData } = await supabase
+        .from("employees")
+        .select("id")
+        .eq("email", data.email)
+        .limit(1);
+      setEmployeeId(empData?.[0]?.id ?? null);
       return;
     }
 
@@ -52,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .limit(1);
 
     const empName = emp?.[0]?.name;
+    setEmployeeId(emp?.[0]?.id ?? null);
 
     setProfile({
       id: currentUser.id,
@@ -81,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           fetchProfile(session.user);
         } else {
           setProfile(null);
+          setEmployeeId(null);
         }
         setLoading(false);
       }
@@ -108,10 +119,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setSession(null);
     setProfile(null);
+    setEmployeeId(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, profile, loading, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, profile, employeeId, loading, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

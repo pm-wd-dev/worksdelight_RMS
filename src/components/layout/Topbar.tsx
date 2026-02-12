@@ -30,6 +30,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
       {/* Mobile menu button */}
       <button
         onClick={onMenuClick}
+        aria-label="Open menu"
         className="lg:hidden mr-4 p-2 text-[#666] hover:text-black hover:bg-[#F9F9F9] rounded-xl transition-all"
       >
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

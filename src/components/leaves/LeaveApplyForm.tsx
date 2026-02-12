@@ -15,14 +15,13 @@ import { calculateLeaveDays } from "@/lib/leave-utils";
 import type { LeaveType, Holiday, LeaveBalance } from "@/lib/types";
 
 export default function LeaveApplyForm() {
-  const { profile } = useAuth();
+  const { employeeId: ctxEmployeeId } = useAuth();
   const router = useRouter();
   const { showToast } = useToast();
 
   const [leaveTypes, setLeaveTypes] = useState<LeaveType[]>([]);
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
-  const [employeeId, setEmployeeId] = useState<string | null>(null);
   const [tableExists, setTableExists] = useState(true);
   const [loading, setLoading] = useState(true);
 
@@ -36,27 +35,18 @@ export default function LeaveApplyForm() {
 
   useEffect(() => {
     loadData();
-  }, [profile]);
+  }, [ctxEmployeeId]);
 
   async function loadData() {
-    if (!profile) return;
+    if (!ctxEmployeeId) return;
 
-    // Get employee
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (emp && emp.length > 0) {
-      setEmployeeId(emp[0].id);
-
-      // Fetch balances
+    // Fetch balances
+    {
       const year = new Date().getFullYear();
       const { data: bal, error: balError } = await supabase
         .from("leave_balances")
         .select("*, leave_types(*)")
-        .eq("employee_id", emp[0].id)
+        .eq("employee_id", ctxEmployeeId)
         .eq("year", year);
       if (balError) {
         setTableExists(false);
@@ -92,7 +82,7 @@ export default function LeaveApplyForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!employeeId || !leaveTypeId || !startDate || !endDate) return;
+    if (!ctxEmployeeId || !leaveTypeId || !startDate || !endDate) return;
 
     if (daysCount <= 0) {
       showToast("Invalid date range", "error");
@@ -102,7 +92,7 @@ export default function LeaveApplyForm() {
     setSubmitting(true);
 
     const { error } = await supabase.from("leave_requests").insert({
-      employee_id: employeeId,
+      employee_id: ctxEmployeeId,
       leave_type_id: leaveTypeId,
       start_date: startDate,
       end_date: isHalfDay ? startDate : endDate,

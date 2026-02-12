@@ -12,7 +12,7 @@ import { formatDate, getStatusColor } from "@/lib/leave-utils";
 import type { LeaveRequest } from "@/lib/types";
 
 export default function LeaveHistoryTable() {
-  const { profile } = useAuth();
+  const { employeeId } = useAuth();
   const { showToast } = useToast();
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,26 +20,15 @@ export default function LeaveHistoryTable() {
 
   useEffect(() => {
     fetchRequests();
-  }, [profile]);
+  }, [employeeId]);
 
   async function fetchRequests() {
-    if (!profile) return;
-
-    const { data: emp } = await supabase
-      .from("employees")
-      .select("id")
-      .eq("email", profile.email)
-      .limit(1);
-
-    if (!emp || emp.length === 0) {
-      setLoading(false);
-      return;
-    }
+    if (!employeeId) return;
 
     const { data, error } = await supabase
       .from("leave_requests")
       .select("*, leave_types(name, code, color)")
-      .eq("employee_id", emp[0].id)
+      .eq("employee_id", employeeId)
       .order("created_at", { ascending: false });
 
     if (error) {
